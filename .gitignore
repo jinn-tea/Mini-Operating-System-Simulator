@@ -1,0 +1,22 @@
+# Compiled Object files
+*.o
+*.obj
+
+# Executable
+os_simulator
+
+# Build artifacts
+*.exe
+*.out
+*.app
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
