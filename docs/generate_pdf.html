@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Mini OS Simulator - Project Report</title>
+    <style>
+        @media print {
+            @page {
+                size: A4;
+                margin: 1in;
+            }
+            body {
+                margin: 0;
+            }
+        }
+        body {
+            font-family: 'Times New Roman', serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            page-break-after: avoid;
+        }
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #95a5a6;
+            padding-bottom: 5px;
+            margin-top: 30px;
+            page-break-after: avoid;
+        }
+        h3 {
+            color: #555;
+            margin-top: 20px;
+            page-break-after: avoid;
+        }
+        h4 {
+            color: #666;
+            margin-top: 15px;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background-color: #f4f4f4;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            overflow-x: auto;
+            page-break-inside: avoid;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            page-break-inside: avoid;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        ul, ol {
+            margin: 10px 0;
+            padding-left: 30px;
+        }
+        li {
+            margin: 5px 0;
+        }
+        .toc {
+            background-color: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            page-break-after: always;
+        }
+        .toc ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .toc li {
+            margin: 8px 0;
+        }
+        .toc a {
+            text-decoration: none;
+            color: #2c3e50;
+        }
+        .toc a:hover {
+            color: #3498db;
+        }
+        .author-info {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #7f8c8d;
+        }
+        .print-instructions {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .print-instructions h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        @media print {
+            .print-instructions {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-instructions">
+        <h3>📄 How to Generate PDF:</h3>
+        <ol>
+            <li>Open this HTML file in your web browser (Chrome, Safari, Firefox, etc.)</li>
+            <li>Press <strong>Cmd+P</strong> (Mac) or <strong>Ctrl+P</strong> (Windows/Linux)</li>
+            <li>Select "Save as PDF" as the destination</li>
+            <li>Click "Save"</li>
+        </ol>
+        <p><strong>Tip:</strong> Make sure "Background graphics" is enabled in print settings for better appearance.</p>
+    </div>
+
+    <h1>Mini Operating System Simulator</h1>
+    <h2 style="border: none; margin-top: 0;">Complex Computing Problem (CCP) - Project Report</h2>
+    
+    <div class="author-info">
+        <p><strong>Author:</strong> Abdullah Hamayun<br>
+        <strong>Date:</strong> 21/1/2026<br>
+        <strong>Course:</strong> Operating Systems<br>
+        <strong>Project:</strong> Mini OS Simulator - Integrated Process Management System</p>
+    </div>
+
+    <div class="toc">
+        <h2>Table of Contents</h2>
+        <ul>
+            <li><a href="#intro">1. Introduction</a></li>
+            <li><a href="#architecture">2. System Architecture</a></li>
+            <li><a href="#modules">3. Module-wise Explanation</a></li>
+            <li><a href="#scheduling">4. Scheduling Decisions</a></li>
+            <li><a href="#semaphores">5. Semaphore Usage Explanation</a></li>
+            <li><a href="#deadlock">6. Deadlock Prevention Logic</a></li>
+            <li><a href="#integration">7. Integration and System Flow</a></li>
+            <li><a href="#limitations">8. Limitations of Current Simulator</a></li>
+            <li><a href="#conclusion">9. Conclusion</a></li>
+        </ul>
+    </div>
+
+    <h2 id="intro">1. Introduction</h2>
+    <p>This report documents the design and implementation of a Mini Operating System Simulator that integrates three core OS concepts: Process Scheduling, Producer-Consumer synchronization, and Deadlock Prevention using Banker's Algorithm. The simulator demonstrates how an operating system manages processes, allocates resources, and prevents unsafe states in a concurrent environment.</p>
+
+    <h3>Objectives</h3>
+    <ul>
+        <li>Simulate CPU scheduling using Priority and Round Robin algorithms</li>
+        <li>Implement concurrent process generation and consumption using semaphores</li>
+        <li>Prevent deadlocks using Banker's Algorithm for resource allocation</li>
+        <li>Provide an integrated system demonstrating real OS behavior</li>
+    </ul>
+
+    <h2 id="architecture">2. System Architecture</h2>
+    <p>The simulator is built as a modular system consisting of four main components:</p>
+    
+    <pre>
+┌─────────────────────────────────────────────────────────┐
+│              Mini OS Simulator                          │
+├─────────────────────────────────────────────────────────┤
+│                                                         │
+│  ┌──────────────┐  ┌──────────────┐  ┌─────────────┐│
+│  │   Process    │  │  Scheduler   │  │  Producer-   ││
+│  │   Module     │  │   Module     │  │  Consumer   ││
+│  │              │  │              │  │   Module    ││
+│  └──────────────┘  └──────────────┘  └─────────────┘│
+│                                                         │
+│  ┌──────────────────────────────────────────────────┐ │
+│  │      Banker's Algorithm (Deadlock Prevention)    │ │
+│  └──────────────────────────────────────────────────┘ │
+│                                                         │
+│  ┌──────────────────────────────────────────────────┐ │
+│  │           Main Menu & Integration Layer            │ │
+│  └──────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────┘
+    </pre>
+
+    <h3>Component Overview</h3>
+    <ol>
+        <li><strong>Process Module</strong>: Defines process structure with all required attributes</li>
+        <li><strong>Scheduler Module</strong>: Implements Priority and Round Robin scheduling algorithms</li>
+        <li><strong>Producer-Consumer Module</strong>: Handles concurrent process generation and consumption</li>
+        <li><strong>Banker's Algorithm Module</strong>: Manages resource allocation and deadlock prevention</li>
+    </ol>
+
+    <h2 id="modules">3. Module-wise Explanation</h2>
+
+    <h3>3.1 Process Module</h3>
+    <p><strong>File:</strong> <code>process.h</code>, <code>process.cpp</code></p>
+    <p>The Process module defines the fundamental data structure representing a process in the system.</p>
+
+    <h4>Key Attributes:</h4>
+    <ul>
+        <li><strong>Process ID</strong>: Unique identifier for each process</li>
+        <li><strong>Arrival Time</strong>: Time when process enters the system</li>
+        <li><strong>Burst Time</strong>: CPU time required for execution</li>
+        <li><strong>Priority</strong>: Priority level (higher number = higher priority)</li>
+        <li><strong>Resource Requirement Vector</strong>: Array specifying required resources (R1, R2, ...)</li>
+        <li><strong>Scheduling Statistics</strong>: Waiting time, turnaround time, completion time</li>
+        <li><strong>Status Flags</strong>: <code>isCompleted</code>, <code>isBlocked</code> for state tracking</li>
+    </ul>
+
+    <h3>3.2 Scheduler Module</h3>
+    <p><strong>File:</strong> <code>scheduler.h</code>, <code>scheduler.cpp</code></p>
+    <p>The Scheduler module implements two classical CPU scheduling algorithms with dynamic selection based on system load.</p>
+
+    <h4>3.2.1 Priority Scheduling (Non-preemptive)</h4>
+    <p><strong>Algorithm:</strong> Priority Scheduling selects the process with the highest priority number from the ready queue. Once selected, a process runs to completion without preemption.</p>
+
+    <h4>Key Features:</h4>
+    <ul>
+        <li>Processes sorted by priority (higher number = higher priority)</li>
+        <li>Non-preemptive: Process runs until completion</li>
+        <li>Handles arrival times correctly</li>
+        <li>Calculates waiting time, turnaround time, and completion time</li>
+    </ul>
+
+    <h4>3.2.2 Round Robin Scheduling (Preemptive)</h4>
+    <p><strong>Algorithm:</strong> Round Robin uses a time quantum (2 units) to preemptively schedule processes in a circular fashion.</p>
+
+    <h4>Key Features:</h4>
+    <ul>
+        <li>Time quantum = 2 units (configurable)</li>
+        <li>Preemptive: Process interrupted after quantum expires</li>
+        <li>Fair scheduling: All processes get equal CPU time</li>
+        <li>Processes return to queue if not completed</li>
+    </ul>
+
+    <h4>3.2.3 Scheduler Factory</h4>
+    <p><strong>Dynamic Selection Rule:</strong></p>
+    <table>
+        <tr>
+            <th>Condition</th>
+            <th>Scheduler Used</th>
+        </tr>
+        <tr>
+            <td>≤ 5 ready processes</td>
+            <td>Priority Scheduling</td>
+        </tr>
+        <tr>
+            <td>&gt; 5 ready processes</td>
+            <td>Round Robin Scheduling</td>
+        </tr>
+    </table>
+
+    <h3>3.3 Producer-Consumer Module</h3>
+    <p><strong>File:</strong> <code>producer_consumer.h</code>, <code>producer_consumer.cpp</code></p>
+    <p>This module implements the classic Producer-Consumer pattern with proper synchronization to simulate concurrent process generation.</p>
+
+    <h4>3.3.1 Bounded Buffer</h4>
+    <p><strong>Purpose:</strong> Acts as a shared buffer between producers and consumers with fixed capacity (size = 10).</p>
+
+    <h4>Synchronization Mechanisms:</h4>
+    <ol>
+        <li><strong>Semaphores:</strong>
+            <ul>
+                <li><code>emptySlots</code>: Counts available empty slots (initialized to buffer size)</li>
+                <li><code>fullSlots</code>: Counts filled slots (initialized to 0)</li>
+            </ul>
+        </li>
+        <li><strong>Mutex:</strong>
+            <ul>
+                <li><code>mtx</code>: Protects critical sections (buffer access)</li>
+            </ul>
+        </li>
+    </ol>
+
+    <h4>Producer Operation:</h4>
+    <pre><code>sem_wait(&emptySlots);      // Wait for empty slot (blocks if full)
+lock_guard&lt;mutex&gt; lock(mtx); // Enter critical section
+buffer.push(process);        // Add process to buffer
+sem_post(&fullSlots);        // Signal one more full slot</code></pre>
+
+    <h4>Consumer Operation:</h4>
+    <pre><code>sem_wait(&fullSlots);        // Wait for full slot (blocks if empty)
+lock_guard&lt;mutex&gt; lock(mtx); // Enter critical section
+process = buffer.front();     // Remove process from buffer
+buffer.pop();
+sem_post(&emptySlots);       // Signal one more empty slot</code></pre>
+
+    <p><strong>No Busy Waiting:</strong> All waits use blocking semaphores (<code>sem_wait</code>), ensuring threads sleep when waiting rather than consuming CPU cycles.</p>
+
+    <h3>3.4 Banker's Algorithm Module</h3>
+    <p><strong>File:</strong> <code>banker.h</code>, <code>banker.cpp</code></p>
+    <p>This module implements a simplified Banker's Algorithm to prevent deadlocks by ensuring the system never enters an unsafe state.</p>
+
+    <h4>Data Structures:</h4>
+    <ol>
+        <li><strong>Available Vector</strong>: Current available resources [R1, R2, ...]</li>
+        <li><strong>Max Matrix</strong>: Maximum resource demand for each process</li>
+        <li><strong>Allocation Matrix</strong>: Currently allocated resources per process</li>
+        <li><strong>Need Matrix</strong>: Remaining resource need (Need = Max - Allocation)</li>
+    </ol>
+
+    <h2 id="scheduling">4. Scheduling Decisions</h2>
+
+    <h3>4.1 Scheduler Selection Logic</h3>
+    <p>The system uses a <strong>dynamic scheduler selection</strong> mechanism based on the number of ready processes:</p>
+
+    <table>
+        <tr>
+            <th>Condition</th>
+            <th>Scheduler Used</th>
+            <th>Rationale</th>
+        </tr>
+        <tr>
+            <td>≤ 5 processes</td>
+            <td>Priority Scheduling</td>
+            <td>Efficient for small workloads, minimizes context switches</td>
+        </tr>
+        <tr>
+            <td>&gt; 5 processes</td>
+            <td>Round Robin</td>
+            <td>Ensures fairness, prevents starvation, better for larger workloads</td>
+        </tr>
+    </table>
+
+    <h3>4.2 Priority Scheduling Decisions</h3>
+    <p><strong>Priority Assignment:</strong></p>
+    <ul>
+        <li>Higher numeric value = Higher priority</li>
+        <li>Example: Priority 10 &gt; Priority 5 &gt; Priority 1</li>
+    </ul>
+
+    <p><strong>Non-Preemptive Nature:</strong></p>
+    <ul>
+        <li>Once a process starts execution, it runs to completion</li>
+        <li>New high-priority arrivals must wait for current process to finish</li>
+        <li>Reduces context switching overhead</li>
+    </ul>
+
+    <h3>4.3 Round Robin Decisions</h3>
+    <p><strong>Time Quantum Selection:</strong></p>
+    <ul>
+        <li>Fixed quantum = 2 time units</li>
+        <li>Balance between responsiveness and overhead</li>
+        <li>Small enough for interactive feel, large enough to minimize overhead</li>
+    </ul>
+
+    <h2 id="semaphores">5. Semaphore Usage Explanation</h2>
+
+    <h3>5.1 Semaphore Types</h3>
+    <p>The system uses <strong>counting semaphores</strong> to manage buffer synchronization:</p>
+
+    <ol>
+        <li><strong><code>emptySlots</code> Semaphore:</strong>
+            <ul>
+                <li>Initial value: Buffer size (10)</li>
+                <li>Decremented: When producer adds item (<code>sem_wait</code>)</li>
+                <li>Incremented: When consumer removes item (<code>sem_post</code>)</li>
+                <li>Purpose: Tracks available buffer space</li>
+            </ul>
+        </li>
+        <li><strong><code>fullSlots</code> Semaphore:</strong>
+            <ul>
+                <li>Initial value: 0</li>
+                <li>Decremented: When consumer removes item (<code>sem_wait</code>)</li>
+                <li>Incremented: When producer adds item (<code>sem_post</code>)</li>
+                <li>Purpose: Tracks filled buffer slots</li>
+            </ul>
+        </li>
+    </ol>
+
+    <h3>5.2 Synchronization Flow</h3>
+    <h4>Producer Thread Flow:</h4>
+    <ol>
+        <li>Generate process</li>
+        <li><code>sem_wait(&emptySlots)</code> → Wait if buffer full (BLOCKS)</li>
+        <li><code>lock_guard&lt;mutex&gt;</code> → Enter critical section</li>
+        <li><code>buffer.push(process)</code> → Add to buffer</li>
+        <li><code>sem_post(&fullSlots)</code> → Signal consumer</li>
+    </ol>
+
+    <h4>Consumer Thread Flow:</h4>
+    <ol>
+        <li><code>sem_wait(&fullSlots)</code> → Wait if buffer empty (BLOCKS)</li>
+        <li><code>lock_guard&lt;mutex&gt;</code> → Enter critical section</li>
+        <li><code>process = buffer.front()</code> → Remove from buffer</li>
+        <li><code>buffer.pop()</code></li>
+        <li><code>sem_post(&emptySlots)</code> → Signal producer</li>
+    </ol>
+
+    <h3>5.3 Why Semaphores?</h3>
+    <p><strong>Advantages:</strong></p>
+    <ul>
+        <li><strong>No Busy Waiting</strong>: Threads block when waiting, saving CPU cycles</li>
+        <li><strong>Efficient</strong>: Kernel-level blocking is more efficient than polling</li>
+        <li><strong>Scalable</strong>: Works with multiple producers/consumers</li>
+        <li><strong>Prevents Race Conditions</strong>: Ensures proper synchronization</li>
+    </ul>
+
+    <h3>5.4 Mutex Usage</h3>
+    <p><strong>Purpose:</strong> Protects critical sections where buffer is accessed</p>
+    <p><strong>Why Both Semaphores and Mutex?</strong></p>
+    <ul>
+        <li><strong>Semaphores</strong>: Control buffer capacity (empty/full)</li>
+        <li><strong>Mutex</strong>: Ensure atomic buffer operations (prevent race conditions)</li>
+    </ul>
+
+    <h2 id="deadlock">6. Deadlock Prevention Logic</h2>
+
+    <h3>6.1 Banker's Algorithm Overview</h3>
+    <p>The Banker's Algorithm prevents deadlocks by ensuring the system <strong>never enters an unsafe state</strong>. An unsafe state is one where deadlock is possible, even if it hasn't occurred yet.</p>
+
+    <h3>6.2 Safety Check Before Execution</h3>
+    <p><strong>Critical Rule:</strong> Before a process executes, the system checks if granting its requested resources would keep the system in a safe state.</p>
+
+    <h4>Process Flow:</h4>
+    <ol>
+        <li>Process requests resources</li>
+        <li>Check: Can resources be allocated? (available &gt;= request)</li>
+        <li>Check: Would allocation keep system safe? (Safety Algorithm)</li>
+        <li>If safe: Allocate resources, allow execution</li>
+        <li>If unsafe: Block process, deny allocation</li>
+    </ol>
+
+    <h3>6.3 Safety Algorithm Implementation</h3>
+    <p><strong>Purpose:</strong> Determines if system is in safe state and finds safe execution sequence.</p>
+
+    <pre><code>Safety Algorithm:
+1. Initialize:
+   - work = available (copy of available resources)
+   - finish[i] = false for all processes
+   - safeSequence = []
+
+2. Find process i where:
+   - finish[i] == false
+   - need[i] &lt;= work (process can complete with current resources)
+
+3. If such process found:
+   - work = work + allocation[i] (simulate completion)
+   - finish[i] = true
+   - safeSequence.append(i)
+   - Go to step 2
+
+4. If all processes finished:
+   - Return safeSequence (SAFE STATE)
+
+5. If no process found but unfinished processes remain:
+   - Return [] (UNSAFE STATE)</code></pre>
+
+    <h3>6.4 Resource Request Handling</h3>
+    <p><strong>Request Validation:</strong></p>
+    <ol>
+        <li>Check if request ≤ need (process doesn't request more than declared)</li>
+        <li>Check if request ≤ available (resources exist)</li>
+        <li>Temporarily allocate resources</li>
+        <li>Run safety algorithm</li>
+        <li>If safe: Commit allocation</li>
+        <li>If unsafe: Rollback allocation, block process</li>
+    </ol>
+
+    <h3>6.5 Process Blocking</h3>
+    <p><strong>When Blocked:</strong></p>
+    <ul>
+        <li>Resource request would lead to unsafe state</li>
+        <li>Resources not currently available</li>
+        <li>Request exceeds declared maximum need</li>
+    </ul>
+
+    <h2 id="integration">7. Integration and System Flow</h2>
+
+    <h3>7.1 Complete System Flow</h3>
+    <p>The system integrates all modules in the following flow:</p>
+    <ol>
+        <li>Producer threads generate processes dynamically</li>
+        <li>Processes inserted into bounded buffer (semaphore protected)</li>
+        <li>Consumer thread fetches processes from buffer</li>
+        <li>Processes added to ready queue</li>
+        <li>Banker's Algorithm checks resource allocation safety</li>
+        <li>Safe processes scheduled using appropriate algorithm</li>
+        <li>Resources released when processes complete</li>
+    </ol>
+
+    <h3>7.2 Menu System Integration</h3>
+    <p><strong>Menu Options:</strong></p>
+    <ol>
+        <li><strong>Start Simulation:</strong> Starts producer-consumer threads, processes generated and consumed concurrently</li>
+        <li><strong>Add Process Manually:</strong> User inputs process attributes, system checks resource allocation safety</li>
+        <li><strong>Display System State:</strong> Shows all processes, buffer state, Banker's Algorithm matrices, safe sequence, and blocked processes</li>
+        <li><strong>Exit:</strong> Clean shutdown of all threads and resource cleanup</li>
+    </ol>
+
+    <h2 id="limitations">8. Limitations of Current Simulator</h2>
+
+    <h3>8.1 Simplified Banker's Algorithm</h3>
+    <p><strong>Limitation:</strong> The implementation uses a simplified version of Banker's Algorithm.</p>
+    <p><strong>Details:</strong></p>
+    <ul>
+        <li>Fixed number of resource types (currently 2: R1, R2)</li>
+        <li>Simplified safety check for demonstration purposes</li>
+        <li>Does not handle dynamic resource requests during execution</li>
+    </ul>
+    <p><strong>Impact:</strong> May not accurately represent complex real-world scenarios with many resource types.</p>
+
+    <h3>8.2 Fixed Time Quantum</h3>
+    <p><strong>Limitation:</strong> Round Robin time quantum is fixed at 2 units.</p>
+    <p><strong>Impact:</strong> May lead to suboptimal scheduling for certain process mixes.</p>
+
+    <h3>8.3 Fixed Buffer Size</h3>
+    <p><strong>Limitation:</strong> Bounded buffer size is fixed at 10 processes.</p>
+    <p><strong>Impact:</strong> May limit throughput in high-load scenarios.</p>
+
+    <h3>8.4 Process Generation</h3>
+    <p><strong>Limitation:</strong> Random process generation may not reflect real-world patterns.</p>
+    <p><strong>Impact:</strong> May not accurately simulate real OS workloads.</p>
+
+    <h3>8.5 No Process Migration</h3>
+    <p><strong>Limitation:</strong> Processes cannot move between queues or change priority.</p>
+    <p><strong>Impact:</strong> Cannot handle dynamic priority adjustments or load balancing.</p>
+
+    <h3>8.6 Single CPU Assumption</h3>
+    <p><strong>Limitation:</strong> Simulator assumes single CPU core.</p>
+    <p><strong>Impact:</strong> Does not represent modern multi-core systems.</p>
+
+    <h3>8.7 No I/O Operations</h3>
+    <p><strong>Limitation:</strong> Processes are CPU-bound only.</p>
+    <p><strong>Impact:</strong> Does not represent I/O-intensive workloads.</p>
+
+    <h3>8.8 Limited Statistics</h3>
+    <p><strong>Limitation:</strong> Basic scheduling statistics only.</p>
+    <p><strong>Impact:</strong> Limited performance analysis capabilities.</p>
+
+    <h3>8.9 No Real-time Scheduling</h3>
+    <p><strong>Limitation:</strong> No support for real-time scheduling algorithms.</p>
+    <p><strong>Impact:</strong> Cannot simulate real-time systems.</p>
+
+    <h3>8.10 Synchronization Overhead</h3>
+    <p><strong>Limitation:</strong> Semaphore and mutex overhead not measured.</p>
+    <p><strong>Impact:</strong> Timing may not be accurate for performance analysis.</p>
+
+    <h2 id="conclusion">9. Conclusion</h2>
+
+    <p>This Mini OS Simulator successfully integrates three fundamental operating system concepts: CPU scheduling, process synchronization, and deadlock prevention. The modular design allows for easy extension and modification, making it suitable as a foundation for more advanced projects.</p>
+
+    <h3>Key Achievements:</h3>
+    <ul>
+        <li>✅ <strong>Dynamic Scheduler Selection</strong>: Automatically chooses optimal scheduler based on workload</li>
+        <li>✅ <strong>Proper Synchronization</strong>: Uses semaphores and mutexes correctly, no busy waiting</li>
+        <li>✅ <strong>Deadlock Prevention</strong>: Banker's Algorithm ensures system safety</li>
+        <li>✅ <strong>Modular Architecture</strong>: Clean separation of concerns</li>
+        <li>✅ <strong>User-Friendly Interface</strong>: Menu-driven system for easy interaction</li>
+    </ul>
+
+    <h3>Educational Value:</h3>
+    <p>The simulator effectively demonstrates:</p>
+    <ul>
+        <li>How schedulers make decisions</li>
+        <li>Importance of synchronization in concurrent systems</li>
+        <li>Deadlock prevention mechanisms</li>
+        <li>Integration of multiple OS components</li>
+    </ul>
+
+    <h3>Future Enhancements:</h3>
+    <p>Potential improvements for expansion:</p>
+    <ul>
+        <li>Multi-core CPU scheduling</li>
+        <li>I/O operations and device management</li>
+        <li>More scheduling algorithms (SJF, FCFS, etc.)</li>
+        <li>Real-time scheduling support</li>
+        <li>Performance profiling and metrics</li>
+        <li>GUI interface for visualization</li>
+    </ul>
+
+    <p>This project provides a solid foundation for understanding operating system internals and can serve as a stepping stone for more advanced projects such as cloud OS simulators or kernel-level schedulers.</p>
+
+    <hr style="margin-top: 40px; border: none; border-top: 2px solid #ddd;">
+    <h2>References</h2>
+    <ol>
+        <li>Silberschatz, A., Galvin, P. B., & Gagne, G. (2018). <em>Operating System Concepts</em> (10th ed.). Wiley.</li>
+        <li>Tanenbaum, A. S., & Bos, H. (2014). <em>Modern Operating Systems</em> (4th ed.). Pearson.</li>
+        <li>Dijkstra, E. W. (1965). "Cooperating Sequential Processes". <em>Technical Report EWD-123</em>.</li>
+    </ol>
+
+    <p style="text-align: center; margin-top: 40px; color: #7f8c8d;">
+        <em>End of Report</em>
+    </p>
+</body>
+</html>

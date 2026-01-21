@@ -4,6 +4,7 @@
 
 # Executable
 os_simulator
+build/
 
 # Build artifacts
 *.exe
@@ -20,3 +21,6 @@ os_simulator
 # OS files
 .DS_Store
 Thumbs.db
+
+# Keep directory structure but ignore build outputs
+!build/.gitkeep

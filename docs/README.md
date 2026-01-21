@@ -38,13 +38,30 @@ This simulator demonstrates core operating system concepts:
 
 ```
 Mini-Operating-System-Simulator/
-├── process.h/cpp          # Process structure and utilities
-├── scheduler.h/cpp        # Priority and Round Robin schedulers
-├── producer_consumer.h/cpp # Producer-Consumer with semaphores
-├── banker.h/cpp           # Banker's Algorithm implementation
-├── main.cpp               # Main menu and integration
-├── Makefile               # Build configuration
-└── README.md              # This file
+│
+├── include/                    # Header files (.h)
+│   ├── process.h              # Process data structure definition
+│   ├── scheduler.h            # CPU scheduler classes
+│   ├── producer_consumer.h     # Producer-Consumer pattern
+│   └── banker.h               # Banker's Algorithm
+│
+├── src/                        # Source files (.cpp)
+│   ├── process.cpp             # Process implementation
+│   ├── scheduler.cpp           # Scheduler algorithms
+│   ├── producer_consumer.cpp   # Producer-Consumer implementation
+│   ├── banker.cpp              # Banker's Algorithm implementation
+│   └── main.cpp                # Main program and menu
+│
+├── build/                      # Build output (generated)
+│   └── os_simulator           # Executable
+│
+├── docs/                       # Documentation
+│   ├── README.md              # This file
+│   ├── REPORT.md              # Project report
+│   └── generate_pdf.html      # HTML report for PDF generation
+│
+├── Makefile                    # Build configuration
+└── PROJECT_STRUCTURE.md        # Detailed structure documentation
 ```
 
 ## Prerequisites
@@ -81,12 +98,16 @@ make rebuild
 make help
 ```
 
-### Manual Compilation
+The Makefile automatically:
+- Compiles all source files from `src/` directory
+- Links with header files from `include/` directory
+- Places output in `build/` directory
+
+### Running the Simulator
 
 ```bash
-g++ -std=c++11 -pthread -Wall -Wextra -O2 \
-    main.cpp process.cpp scheduler.cpp producer_consumer.cpp banker.cpp \
-    -o os_simulator
+# After building
+./build/os_simulator
 ```
 
 ## Running the Simulator
