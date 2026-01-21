@@ -4,6 +4,7 @@
 #include <thread>
 #include <chrono>
 #include <mutex>
+#include <limits>
 #include "process.h"
 #include "scheduler.h"
 #include "producer_consumer.h"
@@ -70,21 +71,85 @@ void MiniOSSimulator::addProcessManually() {
     int id, arrival, burst, priority;
     vector<int> resources(numResourceTypes);
     
-    cout << "\n--- Add Process Manually ---\n";
-    cout << "Process ID: ";
-    cin >> id;
-    cout << "Arrival Time: ";
-    cin >> arrival;
-    cout << "Burst Time: ";
-    cin >> burst;
-    cout << "Priority (higher number = higher priority): ";
-    cin >> priority;
+    // Clear any leftover input from previous operations
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     
+    cout << "\n--- Add Process Manually ---\n";
+    
+    // Get Process ID with validation
+    while (true) {
+        cout << "Process ID: ";
+        if (cin >> id) {
+            break;
+        } else {
+            cout << "Invalid input. Please enter a valid integer.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        }
+    }
+    
+    // Get Arrival Time with validation
+    while (true) {
+        cout << "Arrival Time: ";
+        if (cin >> arrival) {
+            break;
+        } else {
+            cout << "Invalid input. Please enter a valid integer.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        }
+    }
+    
+    // Get Burst Time with validation
+    while (true) {
+        cout << "Burst Time: ";
+        if (cin >> burst) {
+            if (burst > 0) {
+                break;
+            } else {
+                cout << "Burst time must be greater than 0.\n";
+            }
+        } else {
+            cout << "Invalid input. Please enter a valid integer.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        }
+    }
+    
+    // Get Priority with validation
+    while (true) {
+        cout << "Priority (higher number = higher priority): ";
+        if (cin >> priority) {
+            break;
+        } else {
+            cout << "Invalid input. Please enter a valid integer.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        }
+    }
+    
+    // Get Resource Requirements with validation
     cout << "Resource Requirements:\n";
     for (int i = 0; i < numResourceTypes; ++i) {
-        cout << "  R" << (i+1) << ": ";
-        cin >> resources[i];
+        while (true) {
+            cout << "  R" << (i+1) << ": ";
+            if (cin >> resources[i]) {
+                if (resources[i] >= 0) {
+                    break;
+                } else {
+                    cout << "Resource requirement must be non-negative.\n";
+                }
+            } else {
+                cout << "Invalid input. Please enter a valid integer.\n";
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            }
+        }
     }
+    
+    // Clear any remaining input
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     
     Process newProcess(id, arrival, burst, priority, resources);
     
@@ -333,7 +398,18 @@ void MiniOSSimulator::run() {
     
     while (true) {
         displayMenu();
-        cin >> choice;
+        
+        // Clear input buffer and validate input
+        cin.clear();
+        if (!(cin >> choice)) {
+            cout << "Invalid input. Please enter a number (1-4).\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
+        
+        // Clear any remaining input (like newline)
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         
         switch (choice) {
             case 1:
@@ -349,7 +425,7 @@ void MiniOSSimulator::run() {
                 cout << "Exiting...\n";
                 return;
             default:
-                cout << "Invalid choice. Please try again.\n";
+                cout << "Invalid choice. Please enter a number between 1 and 4.\n";
         }
     }
 }
