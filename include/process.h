@@ -41,10 +41,17 @@ struct Process {
     int priority;               ///< Priority level (higher number = higher priority)
     
     /**
-     * Resource Requirement Vector
+     * Resource Requirement Vector (MAX Matrix Entry)
      * 
-     * Specifies the maximum resources needed by this process.
-     * Example: [2, 3] means process needs 2 units of R1 and 3 units of R2
+     * Specifies the MAXIMUM resources this process will EVER need during its lifetime.
+     * This becomes the MAX matrix entry in Banker's Algorithm.
+     * 
+     * Example: [2, 3] means:
+     *   - Maximum 2 units of R1 the process will ever need
+     *   - Maximum 3 units of R2 the process will ever need
+     * 
+     * Important: This is the MAXIMUM, not the current request.
+     * The process can request resources up to this amount, but not more.
      * Used by Banker's Algorithm for deadlock prevention.
      */
     vector<int> resourceRequirement;

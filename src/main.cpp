@@ -129,11 +129,15 @@ void MiniOSSimulator::addProcessManually() {
         }
     }
     
-    // Get Resource Requirements with validation
-    cout << "Resource Requirements:\n";
+    // Get Maximum Resource Requirements (MAX matrix for Banker's Algorithm)
+    // This is the MAXIMUM resources the process will EVER need during its lifetime
+    // The process can request resources up to this maximum, but not more
+    cout << "\nMaximum Resource Requirements (MAX matrix for Banker's Algorithm):\n";
+    cout << "Note: This is the MAXIMUM resources the process will ever need.\n";
+    cout << "The process can request resources up to this amount during execution.\n";
     for (int i = 0; i < numResourceTypes; ++i) {
         while (true) {
-            cout << "  R" << (i+1) << ": ";
+            cout << "  Maximum R" << (i+1) << " needed: ";
             if (cin >> resources[i]) {
                 if (resources[i] >= 0) {
                     break;
@@ -320,25 +324,29 @@ void MiniOSSimulator::runScheduler() {
         }
         
         // Register with banker if new
+        // The resourceRequirement vector is the MAX (maximum resources process will ever need)
         if (!found) {
-            banker->addProcess(p.processId, p.resourceRequirement);
+            banker->addProcess(p.processId, p.resourceRequirement);  // Sets MAX[processId]
             processes.push_back(p);
         }
         
         // Check if resources can be allocated safely
+        // For simplicity, we check if allocating the full MAX requirement is safe
+        // In a real system, processes might request less than MAX incrementally
         if (banker->canAllocate(p.processId, p)) {
-            // Try to request resources
+            // Try to request the maximum resources (full allocation of MAX)
+            // In a real system, this could be done incrementally
             if (banker->requestResources(p.processId, p.resourceRequirement)) {
                 safeProcesses.push_back(p);
             } else {
                 p.isBlocked = true;
                 cout << "Process P" << p.processId 
-                          << " blocked: cannot allocate resources safely.\n";
+                          << " blocked: cannot allocate maximum resources safely.\n";
             }
         } else {
             p.isBlocked = true;
             cout << "Process P" << p.processId 
-                      << " blocked: unsafe resource allocation.\n";
+                      << " blocked: unsafe resource allocation (would exceed system safety).\n";
         }
     }
     
