@@ -295,12 +295,16 @@ void MiniOSSimulator::runScheduler() {
         readyQueue.clear();  // Clear ready queue after copying
     }
     
-    // Add processes from main process list that are ready
+    // CRITICAL FIX: Prioritize manually added processes over auto-generated ones
+    // First, add all manually added processes that are ready
     for (const auto& p : processes) {
         if (!p.isCompleted && !p.isBlocked) {
             bool alreadyInQueue = false;
+            // Check if this process ID exists in ready queue (from producer-consumer)
             for (const auto& rp : readyProcesses) {
                 if (rp.processId == p.processId) {
+                    // Process ID conflict: manually added process takes priority
+                    // Remove the auto-generated one, keep the manually added one
                     alreadyInQueue = true;
                     break;
                 }
@@ -311,21 +315,59 @@ void MiniOSSimulator::runScheduler() {
         }
     }
     
+    // Now process ready queue processes, but skip if ID already exists (manually added takes priority)
+    vector<Process> newProcessesFromQueue;
+    for (const auto& rp : readyProcesses) {
+        bool isManuallyAdded = false;
+        // Check if this process ID already exists in main processes list (manually added)
+        for (const auto& existing : processes) {
+            if (existing.processId == rp.processId) {
+                isManuallyAdded = true;
+                break;
+            }
+        }
+        
+        // Only add if it's a new process (not manually added)
+        if (!isManuallyAdded) {
+            newProcessesFromQueue.push_back(rp);
+        }
+    }
+    
+    // Replace readyProcesses with manually added ones + new ones from queue
+    readyProcesses.clear();
+    
+    // First add manually added processes
+    for (const auto& p : processes) {
+        if (!p.isCompleted && !p.isBlocked) {
+            readyProcesses.push_back(p);
+        }
+    }
+    
+    // Then add new processes from queue (that don't conflict)
+    for (const auto& np : newProcessesFromQueue) {
+        readyProcesses.push_back(np);
+    }
+    
     // Register new processes with Banker's Algorithm and check resource allocation
     vector<Process> safeProcesses;
     for (auto& p : readyProcesses) {
         // Check if process is already in main process list
         bool found = false;
-        for (const auto& existing : processes) {
+        Process* existingProcess = nullptr;
+        for (auto& existing : processes) {
             if (existing.processId == p.processId) {
                 found = true;
+                existingProcess = &existing;
                 break;
             }
         }
         
-        // Register with banker if new
-        // The resourceRequirement vector is the MAX (maximum resources process will ever need)
-        if (!found) {
+        // If process exists (manually added), use that one instead of readyQueue version
+        if (found && existingProcess != nullptr) {
+            // Use the manually added process, not the one from readyQueue
+            p = *existingProcess;
+        } else {
+            // Register new process with banker
             banker->addProcess(p.processId, p.resourceRequirement);  // Sets MAX[processId]
             processes.push_back(p);
         }
@@ -339,12 +381,24 @@ void MiniOSSimulator::runScheduler() {
             if (banker->requestResources(p.processId, p.resourceRequirement)) {
                 safeProcesses.push_back(p);
             } else {
-                p.isBlocked = true;
+                // Update the process in the main list
+                for (auto& proc : processes) {
+                    if (proc.processId == p.processId) {
+                        proc.isBlocked = true;
+                        break;
+                    }
+                }
                 cout << "Process P" << p.processId 
                           << " blocked: cannot allocate maximum resources safely.\n";
             }
         } else {
-            p.isBlocked = true;
+            // Update the process in the main list
+            for (auto& proc : processes) {
+                if (proc.processId == p.processId) {
+                    proc.isBlocked = true;
+                    break;
+                }
+            }
             cout << "Process P" << p.processId 
                       << " blocked: unsafe resource allocation (would exceed system safety).\n";
         }

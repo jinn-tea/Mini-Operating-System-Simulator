@@ -218,7 +218,10 @@ void BankersAlgorithm::displayState() const {
     for (int i = 0; i < numResourceTypes; ++i) {
         cout << "R" << (i+1) << ":" << available[i] << " ";
     }
-    cout << "\n\n";
+    cout << "\n";
+    cout << "Note: Alloc shows currently allocated resources. ";
+    cout << "Completed processes have released their resources (Alloc = 0).\n";
+    cout << "Blocked processes never received resources (Alloc = 0).\n\n";
     
     if (max.empty()) {
         cout << "No processes in system.\n";
